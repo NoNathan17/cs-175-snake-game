@@ -1,49 +1,28 @@
 # Maximizing Snake Game Performance Using Reinforcement Learning
 
-This project will explore training a reinforcement-learning agent to maximize
-its length in Snake. The work is split between two contributors: Nathan will
-build and test the Snake environment, game mechanics, and state representation;
-Amanda will implement the DQN agent, experience replay, training, and evaluation.
+Train a DQN agent to maximize its length in Snake. Nathan is building the
+environment and tests; Amanda is building the agent and training/evaluation.
 
-## Planned project layout
+## Structure
 
-- `snake/` — custom Snake environment and game logic (to be implemented).
-- `agent/` — DQN, experience replay, and training/evaluation code (to be
-  implemented).
-- `tests/` — automated tests for the environment and agent.
+- `snake/` — Snake environment
+- `agent/` — DQN and training code
+- `tests/` — automated tests
 
-The directories are intentionally just a starting structure; no game, agent,
-or training code has been added yet.
+## Environment
 
-## Development setup
+`SnakeEnv` supports configurable square boards. `reset()` starts a game;
+`step(action)` returns `(observation, reward, done, info)`. Actions are
+`UP=0`, `RIGHT=1`, `DOWN=2`, `LEFT=3`. Rewards are +1 for food, -1 for a
+collision, and 0 otherwise.
 
-Python 3.9 or newer is recommended. From the project root, create and activate
-a virtual environment:
+## Setup
+
+Python 3.9 or newer:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-```
-
-On Windows PowerShell, activate it with:
-
-```powershell
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-Install the current development dependency:
-
-```bash
 python -m pip install -r requirements.txt
+python -c "from snake.environment import Action, SnakeEnv; print(SnakeEnv(seed=0).step(Action.RIGHT))"
 ```
-
-Verify the setup by checking the test runner and importing the project packages:
-
-```bash
-python -m pytest --version
-python -c "import snake, agent; print('Project packages import successfully')"
-```
-
-`pytest` is included for tests as they are added. Game and machine-learning
-dependencies will be chosen when those parts of the project are implemented.
