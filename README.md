@@ -1,21 +1,80 @@
 # Maximizing Snake Game Performance Using Reinforcement Learning
 
 Train a DQN agent (PyTorch, written from scratch, no RL or Snake libraries) to
-maximize its length in Snake, ideally filling the board. Nathan is building the
-environment and tests; Amanda is building the agent and training/evaluation.
+maximize its length in Snake, ideally filling the board. Nathan built the
+environment and its tests; Amanda built the agent and training/evaluation.
 
-## Structure
+**Start with `project.ipynb`** (or `project.html` to read it without running
+anything). It loads the trained model and pre-generated results and runs in
+under a minute. There is no external dataset: all experience comes from our
+own Snake environment.
 
-| Path | What it is |
+## Files
+
+Top level
+
+| File | Description |
 |---|---|
-| `snake/environment.py` | `SnakeEnv`: square board of any size >= 3, Gym-style `reset()` / `step()` |
-| `agent/state.py` | State encoders: `features` (fixed 27-value vector, any board size) and `grid` (flattened board, one network per size) |
-| `agent/config.py` | `DQNConfig`: every hyperparameter in one dataclass |
-| `agent/replay_buffer.py` | Circular numpy replay buffer |
-| `agent/dqn_agent.py` | `QNetwork` MLP and `DQNAgent` (epsilon-greedy, replay, optional target network / Double DQN, checkpoints) |
-| `agent/train.py` | Training loop, per-episode CSV log, learning-curve plot |
-| `agent/evaluate.py` | Greedy (epsilon = 0) evaluation across board sizes, results table and plot |
-| `tests/` | pytest suite for the environment, encoders, buffer, agent and scripts |
+| `README.md` | This file: project overview, a one-line description of every file, and run commands. |
+| `project.ipynb` | Demo notebook: environment, state features, the trained model's decisions, training/tuning results, example games, and findings. |
+| `project.html` | `project.ipynb` exported to HTML with every cell's output. |
+| `requirements.txt` | Python packages needed to run the code and the notebook. |
+| `pytest.ini` | pytest settings: puts `src/` on the import path and points at `src/tests/`. |
+| `.gitignore` | Keeps the virtual environment, training outputs (`runs/`) and other local files out of git. |
+
+`models/`
+
+| File | Description |
+|---|---|
+| `models/dqn_features_8x8.pt` | The final trained DQN (feature encoder, trained on 8x8, inference-only weights, 0.3 MB). |
+
+`results/` (outputs recorded offline that the notebook loads)
+
+| File | Description |
+|---|---|
+| `results/final_eval/results.csv` | Greedy evaluation of the final model on 3x3, 8x8, 12x12 and 24x24 (one row per board). |
+| `results/final_eval/results.json` | Same evaluation results as JSON. |
+| `results/final_eval/evaluation.png` | Bar charts of the final evaluation metrics across board sizes. |
+| `results/training/1_baseline/metrics.csv` | Per-episode training log (reward, length, steps, epsilon, outcome) for the baseline (gamma 0.95, epsilon decays over 50%). |
+| `results/training/1_baseline/config.json` | Hyperparameters and seed of the baseline run. |
+| `results/training/2_gamma099/metrics.csv` | Training log with gamma 0.99. |
+| `results/training/2_gamma099/config.json` | Hyperparameters of the gamma 0.99 run. |
+| `results/training/3_fast_eps/metrics.csv` | Training log with epsilon decaying over the first 20% of episodes. |
+| `results/training/3_fast_eps/config.json` | Hyperparameters of the fast-epsilon run. |
+| `results/training/4_gamma099_fast_eps/metrics.csv` | Training log with gamma 0.99 and fast epsilon decay. |
+| `results/training/4_gamma099_fast_eps/config.json` | Hyperparameters of the gamma 0.99 + fast-epsilon run. |
+| `results/training/5_final/metrics.csv` | Training log of the final model (gamma 0.99, fast epsilon, starvation counts as death). |
+| `results/training/5_final/config.json` | Hyperparameters and seed of the final model. |
+| `results/training/5_final/learning_curves.png` | Reward, length and steps over training for the final model. |
+| `results/tuning/greedy_eval.csv` | Greedy evaluations (30 games, 8x8 and 12x12) of the tuning runs, used to pick the final settings. |
+| `results/games/8x8_win.gif` | Animation of a full greedy 8x8 game where the agent fills the board. |
+| `results/games/8x8_win_snapshots.png` | Snapshots of that winning 8x8 game. |
+| `results/games/8x8_endings.png` | Final boards of four 8x8 games: a win, a self-collision, a wall crash and a timeout. |
+| `results/games/8x8_endings.csv` | Seed, outcome, length and steps of those four example games. |
+| `results/games/8x8_trap_sequence.png` | The last moves of a game where the snake traps itself. |
+| `results/games/8x8_loop_sequence.png` | A game where the snake circles safely instead of eating, until it times out. |
+| `results/games/12x12_win_snapshots.png` | Snapshots of the 8x8-trained model filling a 12x12 board. |
+| `results/games/3x3_feature_fix.csv` | 3x3 results of the same model with the original vs the fixed `tail_ok` feature. |
+
+`src/` (all code we wrote)
+
+| File | Description |
+|---|---|
+| `src/snake/__init__.py` | Marks the Snake environment package. |
+| `src/snake/environment.py` | `SnakeEnv`: square board of any size >= 3 with a Gym-style `reset()` / `step()` interface. |
+| `src/agent/__init__.py` | Marks the agent package. |
+| `src/agent/config.py` | `DQNConfig`: every hyperparameter in one dataclass, plus project paths. |
+| `src/agent/state.py` | State encoders: the 27-value `FeatureEncoder` (works on any board size) and the flattened-board `GridEncoder`. |
+| `src/agent/replay_buffer.py` | Fixed-size circular experience replay buffer backed by numpy arrays. |
+| `src/agent/dqn_agent.py` | `QNetwork` MLP and `DQNAgent`: epsilon-greedy acting, learning, target network / Double DQN, checkpoints. |
+| `src/agent/train.py` | Training loop and CLI: step limit, reward mapping, per-episode CSV log, learning curves, checkpoints. |
+| `src/agent/evaluate.py` | Greedy (epsilon = 0) evaluation of checkpoints across board sizes, writing tables and a plot. |
+| `src/agent/plotting.py` | Matplotlib figures for learning curves and evaluation results. |
+| `src/agent/visualize.py` | Draws boards, snapshot strips and animations of recorded games. |
+| `src/agent/make_assets.py` | Re-generates the example games, animation and bug-fix comparison in `results/games/`. |
+| `src/tests/__init__.py` | Marks the test package. |
+| `src/tests/test_environment.py` | Tests for the Snake environment (movement, eating, collisions, reset). |
+| `src/tests/test_agent.py` | Tests for the encoders, replay buffer, agent learning, checkpoints, step limit and training run. |
 
 ## Setup
 
@@ -25,107 +84,97 @@ Python 3.9 or newer.
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
-python -m pytest
+python -m pytest                   # run from the project root
 ```
 
-Training runs on CPU; on a machine without an NVIDIA GPU, the CPU-only PyTorch
+Training runs on CPU. On a machine without an NVIDIA GPU, the CPU-only PyTorch
 wheel is a much smaller download:
 `pip install torch --index-url https://download.pytorch.org/whl/cpu`.
 
-## Environment
-
-`SnakeEnv(board_size, seed)`; `reset()` returns an observation dict
-(`board_size`, `snake` head-first, `direction`, `food`, `score`);
-`step(action)` returns `(observation, reward, done, info)`. Actions are the
-absolute directions `UP=0`, `RIGHT=1`, `DOWN=2`, `LEFT=3` (reversing into the
-neck is a self-collision).
-
-- The environment gives +1 for food, -1 for a collision and 0 otherwise.
-  The training loop maps those events onto `reward_food`, `reward_death` and
-  `reward_step` in `DQNConfig` (same defaults), so rewards can be tuned
-  without touching the environment.
-- Episodes end on a wall or self collision or a full board (`info["won"]`).
-  The training/evaluation loop (`agent/train.py`) also cuts an episode off
-  after `2 * board_size**2` moves without eating (`STEP_LIMIT_FACTOR`), so a
-  looping agent can't run forever. That cut-off is recorded as a `timeout`.
-  By default (`penalize_timeout = True`) it is learned as a death (reward
-  `reward_death`, terminal), which stops the greedy policy from settling into
-  safe endless loops; `--no-penalize-timeout` treats it as a neutral,
-  non-terminal cut-off instead.
-
-## State representation
-
-The default `features` encoder gives the same 27 numbers on every board size,
-so one network can be trained on 8x8 and evaluated on 3x3 to 24x24. Per
-direction it reports: immediate danger, the fraction of free cells still
-reachable after moving there (flood fill), whether the head can still reach the
-tail, and the clear distance along that ray; plus the current heading, apple
-direction and offset, and snake length / board area. The flood-fill and
-tail-reachable features are what let the agent avoid trapping itself once the
-snake is long.
-
-`--encoder grid` swaps in a flattened board (head, body and food planes) and
-needs a separate model per board size.
-
-## Training
+## Running the notebook
 
 ```bash
-# 8x8 end-to-end run (start here)
+jupyter notebook project.ipynb                         # open and run interactively
+jupyter nbconvert --to notebook --execute --inplace project.ipynb
+jupyter nbconvert --to html project.ipynb              # re-create project.html
+```
+
+Run these from the project root; the notebook adds `src/` to the import path.
+
+## Training and evaluation
+
+The scripts are modules inside `src/`, so run them from that folder. Outputs
+go to `runs/` in the project root (ignored by git).
+
+```bash
+cd src
+
+# Train the 8x8 model (about 25 minutes on a laptop CPU)
 python -m agent.train --board-size 8 --episodes 3000 --seed 0
 
-# Other boards, or several sizes sampled per episode (features encoder only)
-python -m agent.train --board-size 12 --episodes 3000 --seed 0
-python -m agent.train --board-size 8 12 --episodes 4000 --seed 0
+# Evaluate a model on all four boards (3x3, 8x8, 12x12, 24x24), 100 greedy games each
+python -m agent.evaluate --checkpoint ../models/dqn_features_8x8.pt
 
-# Fine-tune existing weights on a bigger board
-python -m agent.train --board-size 12 --episodes 1000 --init-checkpoint runs/features_8_seed0/best.pt \
-    --epsilon-start 0.1 --out-dir runs/features_12_ft
-
-# Grid encoder (one network per board size)
-python -m agent.train --board-size 8 --episodes 5000 --encoder grid
+# Re-generate the example games and pictures in results/games/
+python -m agent.make_assets
 ```
 
-Each run writes to `runs/<encoder>_<sizes>_seed<seed>/` (override with
-`--out-dir`):
-
-- `metrics.csv`: per-episode reward, snake length, score, steps, epsilon,
-  mean loss, and how the episode ended (`wall`, `self`, `timeout`, `won`)
-- `learning_curves.png`: reward, length and steps with a 100-episode moving average
-- `best.pt` (best 100-episode average length) and `final.pt`
-- `config.json`: the exact hyperparameters and seed
-
-Hyperparameter defaults live in `agent/config.py`; the common ones can be
-overridden on the command line (`--lr`, `--gamma`, `--batch-size`,
-`--buffer-size`, `--hidden 256 256`, `--epsilon-start/-end/-decay-fraction`,
-`--loss huber|mse`, `--no-target-network`, `--target-update-every`,
-`--no-double-dqn`, `--[no-]penalize-timeout`). Run
-`python -m agent.train --help` for the full list.
-
-Each process pins PyTorch to one thread: the network is tiny, so extra
-threads only add overhead, and it lets several runs share the CPU in
-parallel. Training is several times slower on a laptop running on battery.
-
-## Evaluation
+More training options:
 
 ```bash
-# One features model on all four boards (3x3, 8x8, 12x12, 24x24), 100 greedy games each
-python -m agent.evaluate --checkpoint runs/features_8_seed0/best.pt
-
-# Separate models per board size
-python -m agent.evaluate --checkpoint 8=runs/grid_8_seed0/best.pt --board-sizes 8
+python -m agent.train --board-size 12 --episodes 3000 --seed 0           # another board size
+python -m agent.train --board-size 8 12 --episodes 4000 --seed 0         # sample sizes per episode
+python -m agent.train --board-size 12 --episodes 1000 \
+    --init-checkpoint ../models/dqn_features_8x8.pt --epsilon-start 0.1  # fine-tune existing weights
+python -m agent.train --board-size 8 --episodes 5000 --encoder grid      # flattened-board encoder
 ```
 
-Reports, per board size: max and average final length, percent of the board
-occupied (max and average), moves per apple, average survival time in steps,
-win rate, and how episodes ended. Writes `results.json`, `results.csv` and
-`evaluation.png` to `--out-dir` (default `runs/eval`).
+Each run writes `metrics.csv`, `learning_curves.png`, `best.pt`, `final.pt` and
+`config.json` to `runs/<encoder>_<sizes>_seed<seed>/` (override with
+`--out-dir`). Hyperparameter defaults live in `src/agent/config.py`. Common ones
+can be overridden on the command line (`--lr`, `--gamma`, `--batch-size`,
+`--buffer-size`, `--hidden 256 256`, `--epsilon-start/-end/-decay-fraction`,
+`--loss huber|mse`, `--no-target-network`, `--target-update-every`,
+`--no-double-dqn`, `--[no-]penalize-timeout`). Run `python -m agent.train
+--help` for the full list.
 
-## Results so far
+Each process pins PyTorch to one thread. The network is tiny, so extra
+threads only add overhead, and this lets several runs share the CPU. Training
+is several times slower on a laptop running on battery.
 
-One `features` model trained only on 8x8 (`python -m agent.train --board-size 8
---episodes 3000 --seed 0` with the defaults in `agent/config.py`, about 27
-minutes on a laptop CPU), evaluated greedily on every board size (100 games;
-20 on 24x24):
+## How it works
+
+**Environment.** `SnakeEnv(board_size, seed)`. `reset()` returns an
+observation dict (`board_size`, `snake` head-first, `direction`, `food`,
+`score`), and `step(action)` returns `(observation, reward, done, info)`.
+Actions are the absolute directions `UP=0`, `RIGHT=1`, `DOWN=2`, `LEFT=3`
+(reversing into the neck is a self-collision). The environment gives +1 for
+food, −1 for a collision and 0 otherwise, and ends on a collision or a full
+board (`info["won"]`).
+
+**Training loop.** `src/agent/train.py` maps the environment's events onto
+`reward_food`, `reward_death` and `reward_step` in `DQNConfig` (same
+defaults). It also ends an episode after `2 * board_size**2` moves without
+eating (a `timeout`). By default (`penalize_timeout = True`) that cut-off is
+learned as a death, which stops the greedy policy from settling into safe
+endless loops.
+
+**State.** The default `features` encoder gives the same 27 numbers on every
+board size, so one network trained on 8x8 plays 3x3 through 24x24. For each
+direction it gives immediate danger, the fraction of free cells still
+reachable after moving there (flood fill), whether the head can still reach
+the tail, and the clear distance in that direction. It also gives the heading,
+the apple's direction and offset, and length / board area. `--encoder grid`
+swaps in a flattened board that needs one model per board size.
+
+**Agent.** An MLP (27 → 256 → 256 → 4 Q-values) with experience replay,
+epsilon-greedy exploration, Huber loss, Adam, and a target network with
+Double DQN (both optional).
+
+## Results
+
+The final model (`models/dqn_features_8x8.pt`) was trained only on 8x8 and
+evaluated greedily on every board size (100 games; 20 on 24x24):
 
 | Board | Avg length | Avg fill | Max length | Wins | Moves / apple | Avg steps | Ends: wall / self / timeout |
 |---|---|---|---|---|---|---|---|
@@ -134,11 +183,18 @@ minutes on a laptop CPU), evaluated greedily on every board size (100 games;
 | 12x12 | 101.0 / 144 | 70.1% | 144 | 6% | 24.7 | 2,419 | 17% / 25% / 52% |
 | 24x24 | 194.1 / 576 | 33.7% | 558 | 0% | 44.7 | 8,545 | 5% / 85% / 10% |
 
-What mattered while tuning (8x8, greedy average length): `gamma` 0.95 -> 0.99
-(31.9 -> 46.5), decaying epsilon over the first 20% of episodes instead of 50%
-(same result in half the episodes), and treating starvation as a death
-(49.8 -> 57.7). The main remaining failure on 8x8 and 12x12 is timeouts: late
-in the game the greedy policy sometimes circles safely instead of taking a
+What mattered while tuning (8x8, greedy average length):
+- `gamma` 0.95 → 0.99: 31.9 → 46.5.
+- Decaying epsilon over the first 20% of episodes instead of 50%: the same
+  result in half the episodes.
+- Treating starvation as a death: 49.8 → 57.7.
+
+After training we also fixed a bug in the `tail_ok` feature: it flagged the
+board-filling final move as a trap. The fix raised 3x3 wins from 2% to 97% with
+the same weights. The table above uses the fixed feature. The model itself was
+trained before the fix, so retraining with the command above gives similar but
+not identical numbers. The main remaining failure on 8x8 and 12x12 is timeouts:
+late in the game the greedy policy sometimes circles safely instead of taking a
 risky path to the apple.
 
 ## Reproducibility

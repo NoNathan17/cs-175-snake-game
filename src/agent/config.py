@@ -1,7 +1,12 @@
 """All DQN hyperparameters in one place."""
 
 from dataclasses import asdict, dataclass, field, fields
+from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
+
+#: Project root (the folder containing src/); training outputs go to RUNS_DIR.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+RUNS_DIR = PROJECT_ROOT / "runs"
 
 
 @dataclass

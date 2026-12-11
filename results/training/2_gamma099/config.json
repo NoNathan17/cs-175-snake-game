@@ -1,0 +1,32 @@
+{
+  "board_sizes": [
+    8
+  ],
+  "episodes": 3000,
+  "seed": 0,
+  "init_checkpoint": null,
+  "config": {
+    "hidden_sizes": [
+      256,
+      256
+    ],
+    "lr": 0.0005,
+    "gamma": 0.99,
+    "batch_size": 64,
+    "loss": "huber",
+    "grad_clip": 10.0,
+    "buffer_size": 100000,
+    "learning_starts": 1000,
+    "train_every": 4,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.01,
+    "epsilon_decay_fraction": 0.5,
+    "use_target_network": true,
+    "target_update_every": 1000,
+    "double_dqn": true,
+    "reward_food": 1.0,
+    "reward_death": -1.0,
+    "reward_step": 0.0,
+    "encoder": "features"
+  }
+}

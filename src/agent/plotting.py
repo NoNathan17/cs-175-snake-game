@@ -3,11 +3,8 @@
 from pathlib import Path
 from typing import Dict, List, Sequence, Union
 
-import matplotlib
-
-matplotlib.use("Agg")  # headless: write files, never open windows
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
 SERIES = "#257de0"  # primary series (blue)
 SERIES_FAINT = "#b6d5f8"  # raw per-episode values behind the moving average
