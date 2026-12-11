@@ -1,8 +1,14 @@
 # Maximizing Snake Game Performance Using Reinforcement Learning
 
-Train a DQN agent (PyTorch, written from scratch, no RL or Snake libraries) to
-maximize its length in Snake, ideally filling the board. Nathan is building the
-environment and tests; Amanda is building the agent and training/evaluation.
+A custom Python implementation of Snake that uses a Deep Q-Network (DQN) built
+with PyTorch to maximize the snake's length across configurable board sizes.
+
+**GitHub repository:** https://github.com/NoNathan17/cs-175-snake-game
+
+Nathan Ong contributed the Snake environment and test infrastructure. Amanda
+Riordan contributed the DQN agent, state encoders, training, and evaluation.
+The proposal, presentation, report, system design, tuning, and experiments were
+completed collaboratively.
 
 ## Structure
 
