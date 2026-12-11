@@ -17,6 +17,40 @@ environment and tests; Amanda is building the agent and training/evaluation.
 | `agent/evaluate.py` | Greedy (epsilon = 0) evaluation across board sizes, results table and plot |
 | `tests/` | pytest suite for the environment, encoders, buffer, agent and scripts |
 
+## Individual Contributions
+
+### Amanda Riordan
+
+I created the DQN agent and did not need to modify the Snake environment. I tuned
+the agent and created the final project notebook. Nathan explained the completed
+environment to me so I could begin implementing the agent. Afterward, I shared
+my experience training and tuning the agent, the environment behavior, and the
+training challenges with Nathan.
+
+The project proposal, final presentation, and final report were completed jointly.
+We divided the implementation by responsibility—Nathan focused on the environment
+and Amanda focused on the agent—then collaborated on system design, tuning,
+experiments, and project documentation.
+
+### Nathan Ong
+
+I primarily contributed to the Snake environment and project infrastructure. I
+implemented `SnakeEnv`, including configurable board sizes, observations, wall
+and self-collision detection, apple collection, snake growth, win detection,
+randomized apple placement, and environment interface and reward behavior.
+
+I also contributed to testing and repository setup. I wrote and maintained tests
+for environment initialization, movement, collisions, rewards, apple placement,
+growth, and episode termination. I helped maintain the repository documentation
+and integrated the environment with the agent, training loop, and evaluation
+modules.
+
+Much of the project was collaborative. Amanda developed the primary DQN agent,
+state encoders, replay buffer, and training/evaluation logic. We jointly discussed
+system design, reward shaping, board configurations, hyperparameters, and
+experimental goals, and we worked together on the project proposal, presentation,
+report, and analysis of the results.
+
 ## Setup
 
 Python 3.9 or newer.
