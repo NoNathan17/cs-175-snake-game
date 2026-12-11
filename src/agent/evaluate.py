@@ -18,6 +18,7 @@ from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
+from agent.config import RUNS_DIR
 from agent.dqn_agent import DQNAgent, set_seed, use_single_thread
 from agent.plotting import plot_evaluation
 from agent.state import make_encoder
@@ -107,7 +108,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     p.add_argument("--board-sizes", type=int, nargs="+", default=[3, 8, 12, 24])
     p.add_argument("--episodes", type=int, default=100)
     p.add_argument("--seed", type=int, default=12345)
-    p.add_argument("--out-dir", type=Path, default=Path("runs") / "eval")
+    p.add_argument("--out-dir", type=Path, default=RUNS_DIR / "eval")
     args = p.parse_args(argv)
     use_single_thread()
     checkpoints = parse_checkpoints(args.checkpoint, args.board_sizes)

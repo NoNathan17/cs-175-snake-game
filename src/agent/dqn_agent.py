@@ -148,24 +148,28 @@ class DQNAgent:
         return float(loss.item())
 
     # ------------------------------------------------------------ checkpoints
-    def save(self, path: Union[str, Path], extra: Optional[Dict[str, Any]] = None) -> None:
-        """Save network weights, optimiser state and config."""
+    def save(
+        self,
+        path: Union[str, Path],
+        extra: Optional[Dict[str, Any]] = None,
+        inference_only: bool = False,
+    ) -> None:
+        """Save network weights and config, plus optimiser/target state unless ``inference_only``."""
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        torch.save(
-            {
-                "state_size": self.state_size,
-                "config": self.config.to_dict(),
-                "q_net": self.q_net.state_dict(),
-                "target_net": None if self.target_net is None else self.target_net.state_dict(),
-                "optimizer": self.optimizer.state_dict(),
-                "epsilon": self.epsilon,
-                "env_steps": self.env_steps,
-                "grad_steps": self.grad_steps,
-                "extra": extra or {},
-            },
-            path,
-        )
+        data: Dict[str, Any] = {
+            "state_size": self.state_size,
+            "config": self.config.to_dict(),
+            "q_net": self.q_net.state_dict(),
+            "epsilon": self.epsilon,
+            "env_steps": self.env_steps,
+            "grad_steps": self.grad_steps,
+            "extra": extra if extra is not None else self.extra,
+        }
+        if not inference_only:
+            data["target_net"] = None if self.target_net is None else self.target_net.state_dict()
+            data["optimizer"] = self.optimizer.state_dict()
+        torch.save(data, path)
 
     @classmethod
     def load(
@@ -175,9 +179,11 @@ class DQNAgent:
         data = torch.load(path, map_location=device, weights_only=False)
         agent = cls(data["state_size"], DQNConfig.from_dict(data["config"]), device=device)
         agent.q_net.load_state_dict(data["q_net"])
-        if agent.target_net is not None and data["target_net"] is not None:
-            agent.target_net.load_state_dict(data["target_net"])
-        agent.optimizer.load_state_dict(data["optimizer"])
+        if agent.target_net is not None:
+            # Inference-only checkpoints carry no target net: start it from the Q-net.
+            agent.target_net.load_state_dict(data.get("target_net") or data["q_net"])
+        if data.get("optimizer") is not None:
+            agent.optimizer.load_state_dict(data["optimizer"])
         agent.epsilon = data["epsilon"]
         agent.env_steps = data["env_steps"]
         agent.grad_steps = data["grad_steps"]

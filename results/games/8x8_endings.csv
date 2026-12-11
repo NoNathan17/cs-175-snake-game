@@ -1,0 +1,5 @@
+example,seed,length,score,steps,outcome
+won,1,64,61,793,won
+self-collision (trapped),21,27,24,161,self
+wall (already trapped),3,28,25,225,wall
+timeout (looping),0,62,59,832,timeout

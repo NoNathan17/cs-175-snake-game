@@ -1,0 +1,3 @@
+encoder,games,avg length,max length,avg % filled,win rate,timeout rate,moves per apple
+old feature,100.0,7.9,9.0,87.77777777777777,0.02,0.98,5.90204081632653
+fixed feature,100.0,8.84,9.0,98.22222222222223,0.96,0.04,2.337328767123288

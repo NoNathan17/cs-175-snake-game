@@ -14,11 +14,11 @@ from typing import Dict, List, Optional, Sequence
 
 import numpy as np
 
-from agent.config import DQNConfig
+from agent.config import RUNS_DIR, DQNConfig
 from agent.dqn_agent import DQNAgent, set_seed, use_single_thread
 from agent.plotting import plot_learning_curves
 from agent.state import StateEncoder, make_encoder
-from snake.environment import SnakeEnv
+from snake.environment import Observation, SnakeEnv
 
 CSV_FIELDS = ["episode", "board_size", "reward", "length", "score", "steps", "epsilon",
               "loss", "outcome"]
@@ -47,15 +47,24 @@ def shaped_reward(info: Dict[str, object], config: DQNConfig) -> float:
 
 
 def run_episode(
-    env: SnakeEnv, encoder: StateEncoder, agent: DQNAgent, learn: bool, epsilon: Optional[float] = None
+    env: SnakeEnv,
+    encoder: StateEncoder,
+    agent: DQNAgent,
+    learn: bool,
+    epsilon: Optional[float] = None,
+    frames: Optional[List[Observation]] = None,
 ) -> Dict[str, object]:
     """Play one episode; when ``learn`` is True, store transitions and train.
 
     The episode is also cut off after ``step_limit(board_size)`` moves without
-    eating. That cut-off is a timeout, not a death, so it is stored as
-    non-terminal and the target still bootstraps from the next state.
+    eating (outcome ``"timeout"``). With ``config.penalize_timeout`` that
+    cut-off is learned as a terminal death; otherwise it is non-terminal and
+    the target still bootstraps from the next state. If ``frames`` is a list,
+    every observation (initial and after each move) is appended to it.
     """
     obs = env.reset()
+    if frames is not None:
+        frames.append(obs)
     state = encoder.encode(obs)
     limit = step_limit(env.board_size)
     total_reward, losses, done, info = 0.0, [], False, {}
@@ -64,6 +73,8 @@ def run_episode(
     while not done:
         action = agent.act(state, epsilon)
         obs, _, done, info = env.step(action)
+        if frames is not None:
+            frames.append(obs)
         reward = shaped_reward(info, agent.config)
         steps += 1
         steps_since_food = 0 if info["ate_food"] else steps_since_food + 1
@@ -211,7 +222,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         penalize_timeout=args.penalize_timeout,
     )
     sizes = "-".join(str(n) for n in args.board_size)
-    out_dir = args.out_dir or Path("runs") / f"{args.encoder}_{sizes}_seed{args.seed}"
+    out_dir = args.out_dir or RUNS_DIR / f"{args.encoder}_{sizes}_seed{args.seed}"
     train(args.board_size, args.episodes, args.seed, config, out_dir, args.init_checkpoint, args.log_every)
 
 
